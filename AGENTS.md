@@ -230,3 +230,27 @@ git pull --rebase && git push
 - Resolve conflicts in YOUR files only
 - If conflict is in a file you didn't modify, abort and ask the user
 - NEVER force push
+
+## Cursor Cloud specific instructions
+
+### Overview
+
+This is a TypeScript monorepo (`npm` workspaces) with 7 packages under `packages/`. The primary product is `packages/coding-agent` (the `pi` CLI). Node.js v22+ and npm v10+ are pre-installed.
+
+### Build requirement
+
+`npm run check` (biome lint/format + `tsgo --noEmit` + browser smoke + web-ui check) **requires a prior `npm run build`**. The web-ui package uses `tsc` which needs compiled `.d.ts` files from upstream packages. If `npm run check` fails with module-not-found or missing `.d.ts` errors, run `npm run build` first.
+
+### Running pi from source
+
+Use `./pi-test.sh` from the repo root. Pass `--no-env` to strip all API keys. Pass `--help` or `--version` for quick smoke tests. The TUI requires an LLM API key to be functional; without one it shows a "No models available" warning.
+
+### Testing
+
+- `./test.sh` runs all tests with API keys stripped. LLM-dependent tests are skipped automatically.
+- For a single test: `cd packages/<pkg> && npx tsx ../../node_modules/vitest/dist/cli.js --run test/specific.test.ts`
+- `packages/tui` uses Node's built-in test runner, not vitest.
+
+### tmux caveat
+
+When testing pi's TUI in tmux, the path in AGENTS.md "Testing pi Interactive Mode with tmux" section uses the maintainer's local path. In Cloud, use `cd /workspace && ./pi-test.sh` instead.
